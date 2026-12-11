@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="false"
+        android:label="KomaKit plugin template">
+
+        <!--
+            The host finds plugins by this service: exported, with the BIND action and the meta-data below.
+            Change android:name to your service class and keep the keys as they are.
+        -->
+        <service
+            android:name=".TemplatePluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="rie_zel.komakit.plugin.BIND" />
+            </intent-filter>
+
+            <!-- Wire contract version this plugin was built against (PluginContract.API_VERSION). -->
+            <meta-data
+                android:name="rie_zel.komakit.plugin.API_VERSION"
+                android:value="1" />
+            <!-- Comma list of Capability wire names; must match what createPlugin() returns. -->
+            <meta-data
+                android:name="rie_zel.komakit.plugin.CAPABILITIES"
+                android:value="reader_overlay,settings" />
+            <!-- Optional: manga, webtoon, novel (default: manga,webtoon). -->
+            <meta-data
+                android:name="rie_zel.komakit.plugin.CONTENT_TYPES"
+                android:value="manga,webtoon" />
+            <!-- Optional one-line description shown by the host. -->
+            <meta-data
+                android:name="rie_zel.komakit.plugin.DESCRIPTION"
+                android:value="Template plugin: draws one fixed box on every page." />
+        </service>
+    </application>
+</manifest>

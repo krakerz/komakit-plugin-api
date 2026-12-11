@@ -1,0 +1,18 @@
+# Build output and local state
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.cxx/
+.kotlin/
+
+# IntelliJ / Android Studio
+*.iml
+.idea/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
