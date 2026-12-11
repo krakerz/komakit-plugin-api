@@ -36,6 +36,11 @@ data class BoxTextStyle(
     val fontScale: Float = 1f,
     val textColor: Int? = null,
     val backgroundColor: Int? = null,
+    /**
+     * False when the box's [OverlayBox.patch] already shows the typeset translation: the host then
+     * draws mask and patch but no text. The texts still feed the box sheet.
+     */
+    val drawText: Boolean = true,
 )
 
 @Serializable

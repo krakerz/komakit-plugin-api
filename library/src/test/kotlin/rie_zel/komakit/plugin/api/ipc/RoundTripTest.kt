@@ -24,6 +24,7 @@ import rie_zel.komakit.plugin.api.capability.TranslationProvider
 import rie_zel.komakit.plugin.api.model.AuthKind
 import rie_zel.komakit.plugin.api.model.AuthSpec
 import rie_zel.komakit.plugin.api.model.BlobRef
+import rie_zel.komakit.plugin.api.model.BoxTextStyle
 import rie_zel.komakit.plugin.api.model.ContentType
 import rie_zel.komakit.plugin.api.model.EntryMetadata
 import rie_zel.komakit.plugin.api.model.EntrySummary
@@ -152,6 +153,14 @@ class RoundTripTest {
         val result = dispatcher.dispatch(PluginMethods.TRANSLATION_TRANSLATE, json, null)
 
         PluginJson.decodeFromString<TranslationResponse>(result.json).texts shouldBe listOf("a!")
+    }
+
+    @Test
+    fun `box style drawText false round trips and defaults to true`() {
+        val style = BoxTextStyle(drawText = false)
+
+        PluginJson.decodeFromString<BoxTextStyle>(PluginJson.encodeToString(style)) shouldBe style
+        PluginJson.decodeFromString<BoxTextStyle>("""{"vertical":true}""").drawText shouldBe true
     }
 
     @Test

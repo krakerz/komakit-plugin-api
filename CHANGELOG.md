@@ -13,3 +13,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `KomaKitPluginService`, the base class for the service of an external plugin
 - Template plugin APK to copy when starting a plugin
 - Pull request check that runs formatting, tests, the library build and the template build
+- `BoxTextStyle.drawText`: a box can show a plugin-rendered patch without host text
