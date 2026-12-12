@@ -17,6 +17,7 @@ import rie_zel.komakit.plugin.api.model.TrackProgress
 object PluginMethods {
     const val ON_ENABLE = "plugin.onEnable"
     const val ON_DISABLE = "plugin.onDisable"
+    const val CLEAR_CACHE = "plugin.clearCache"
 
     const val OVERLAY_PROCESS_PAGE = "reader_overlay.processPage"
     const val OVERLAY_PAGE_PREFETCH = "reader_overlay.onPagePrefetch"

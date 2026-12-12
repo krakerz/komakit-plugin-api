@@ -195,6 +195,14 @@ class RoundTripTest {
     }
 
     @Test
+    fun `clearCache dispatches to plugin and returns empty json`() = runTest {
+        val result = dispatcher.dispatch(PluginMethods.CLEAR_CACHE, PluginMethods.EMPTY_JSON, null)
+
+        result.json shouldBe PluginMethods.EMPTY_JSON
+        plugin.clearedCount shouldBe 1
+    }
+
+    @Test
     fun `normalized rect of clamps`() {
         NormalizedRect.of(-1f, 0.5f, 2f, 0.2f) shouldBe NormalizedRect(0f, 0.5f, 1f, 0.5f)
     }
@@ -202,7 +210,12 @@ class RoundTripTest {
     private fun entry() = EntrySummary(sourceId = 1, url = "/a", title = "A", contentType = ContentType.MANGA)
 
     private class FakePlugin : KomaKitPlugin {
+        var clearedCount = 0
         var lastEvent: ReadingSessionEvent? = null
+
+        override suspend fun clearCache() {
+            clearedCount++
+        }
         var lastValues: Map<String, SettingValue> = emptyMap()
         var lastImageBytes: ByteArray = ByteArray(0)
 
