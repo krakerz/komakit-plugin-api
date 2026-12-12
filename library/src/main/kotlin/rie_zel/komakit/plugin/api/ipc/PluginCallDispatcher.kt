@@ -30,6 +30,10 @@ class PluginCallDispatcher(private val plugin: KomaKitPlugin) {
                 plugin.onDisable()
                 unit()
             }
+            PluginMethods.CLEAR_CACHE -> {
+                plugin.clearCache()
+                unit()
+            }
 
             PluginMethods.OVERLAY_PROCESS_PAGE -> {
                 val overlay = caps.readerOverlay ?: notSupported(method)

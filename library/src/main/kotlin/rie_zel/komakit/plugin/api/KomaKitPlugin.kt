@@ -18,6 +18,9 @@ interface KomaKitPlugin {
     suspend fun onEnable() {}
 
     suspend fun onDisable() {}
+
+    /** Clears any cached data owned by this plugin. */
+    suspend fun clearCache() {}
 }
 
 /** One nullable slot per capability; a null slot means the plugin does not offer it. */
