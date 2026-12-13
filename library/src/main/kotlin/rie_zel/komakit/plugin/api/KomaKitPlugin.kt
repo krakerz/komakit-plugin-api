@@ -3,9 +3,11 @@ package rie_zel.komakit.plugin.api
 
 import rie_zel.komakit.plugin.api.capability.BrowseFeaturePlugin
 import rie_zel.komakit.plugin.api.capability.MetadataHook
+import rie_zel.komakit.plugin.api.capability.NovelReaderPlugin
 import rie_zel.komakit.plugin.api.capability.PluginSettingsProvider
 import rie_zel.komakit.plugin.api.capability.ReaderActionPlugin
 import rie_zel.komakit.plugin.api.capability.ReaderOverlayPlugin
+import rie_zel.komakit.plugin.api.capability.ReaderRenderPlugin
 import rie_zel.komakit.plugin.api.capability.ReadingSessionHook
 import rie_zel.komakit.plugin.api.capability.TrackerPlugin
 import rie_zel.komakit.plugin.api.capability.TranslationProvider
@@ -34,6 +36,8 @@ data class PluginCapabilities(
     val metadata: MetadataHook? = null,
     val settings: PluginSettingsProvider? = null,
     val translation: TranslationProvider? = null,
+    val readerRender: ReaderRenderPlugin? = null,
+    val novelReader: NovelReaderPlugin? = null,
 ) {
     fun declared(): Set<Capability> = buildSet {
         if (readerOverlay != null) add(Capability.READER_OVERLAY)
@@ -44,5 +48,7 @@ data class PluginCapabilities(
         if (metadata != null) add(Capability.METADATA)
         if (settings != null) add(Capability.SETTINGS)
         if (translation != null) add(Capability.TRANSLATION)
+        if (readerRender != null) add(Capability.READER_RENDER)
+        if (novelReader != null) add(Capability.NOVEL_READER)
     }
 }

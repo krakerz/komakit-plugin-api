@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] — 2026-12-14
+
+### Added
+- `PluginDescriptor.prefetchChapterPages` and `PluginContract.META_PREFETCH_CHAPTER_PAGES` so plugins can declaratively request chapter download-ahead
+- Provisional `Capability.READER_RENDER` (`ReaderRenderPlugin`, `ReaderRenderConfig`, `PageTransformResult`) for reader display tweaks and page transformations
+- Provisional `Capability.NOVEL_READER` (`NovelReaderPlugin`, `NovelDocument`) for future novel/EPUB document processing
+
 ## [0.2.0] — 2026-12-12
 
 ### Added

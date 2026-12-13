@@ -15,9 +15,11 @@ import rie_zel.komakit.plugin.api.PluginException
 import rie_zel.komakit.plugin.api.ProvisionalPluginApi
 import rie_zel.komakit.plugin.api.capability.BrowseFeaturePlugin
 import rie_zel.komakit.plugin.api.capability.MetadataHook
+import rie_zel.komakit.plugin.api.capability.NovelReaderPlugin
 import rie_zel.komakit.plugin.api.capability.PluginSettingsProvider
 import rie_zel.komakit.plugin.api.capability.ReaderActionPlugin
 import rie_zel.komakit.plugin.api.capability.ReaderOverlayPlugin
+import rie_zel.komakit.plugin.api.capability.ReaderRenderPlugin
 import rie_zel.komakit.plugin.api.capability.ReadingSessionHook
 import rie_zel.komakit.plugin.api.capability.TrackerPlugin
 import rie_zel.komakit.plugin.api.capability.TranslationProvider
@@ -29,11 +31,14 @@ import rie_zel.komakit.plugin.api.model.ContentType
 import rie_zel.komakit.plugin.api.model.EntryMetadata
 import rie_zel.komakit.plugin.api.model.EntrySummary
 import rie_zel.komakit.plugin.api.model.NormalizedRect
+import rie_zel.komakit.plugin.api.model.NovelDocument
 import rie_zel.komakit.plugin.api.model.OverlayBox
 import rie_zel.komakit.plugin.api.model.OverlayResult
 import rie_zel.komakit.plugin.api.model.PageContext
 import rie_zel.komakit.plugin.api.model.PageImage
+import rie_zel.komakit.plugin.api.model.PageTransformResult
 import rie_zel.komakit.plugin.api.model.ReaderAction
+import rie_zel.komakit.plugin.api.model.ReaderRenderConfig
 import rie_zel.komakit.plugin.api.model.ReadingSessionEvent
 import rie_zel.komakit.plugin.api.model.SessionContext
 import rie_zel.komakit.plugin.api.model.SettingItem
@@ -147,6 +152,41 @@ class RoundTripTest {
     }
 
     @Test
+    fun `descriptor prefetchChapterPages defaults to false and round trips true`() {
+        PluginJson.decodeFromString<PluginDescriptor>("""{"id":"a","name":"A"}""").prefetchChapterPages shouldBe false
+        val encoded = PluginJson.encodeToString(PluginDescriptor(id = "a", name = "A", prefetchChapterPages = true))
+        PluginJson.decodeFromString<PluginDescriptor>(encoded).prefetchChapterPages shouldBe true
+    }
+
+    @Test
+    fun `readerRender config and transformPage round trip`() = runTest {
+        remote.readerRender!!.renderConfig(ContentType.MANGA) shouldBe ReaderRenderConfig(
+            invertColors = true,
+            contrast = 1.2f,
+            cropBorders = true,
+        )
+        val image = object : PageImage {
+            override val mimeType = "image/png"
+            override fun open(): InputStream = ByteArrayInputStream(byteArrayOf(7, 8))
+        }
+        val transformed = remote.readerRender.transformPage(page, image)!!
+        transformed.mimeType shouldBe "image/webp"
+        transformed.payload!!.toList() shouldBe listOf<Byte>(4, 5, 6)
+
+        plugin.transformResult = null
+        remote.readerRender.transformPage(page, image) shouldBe null
+    }
+
+    @Test
+    fun `novelReader processDocument round trips and supports null`() = runTest {
+        val doc = NovelDocument(chapterId = 10L, title = "Ch 1", html = "<p>hello</p>", isVertical = true, language = "ja")
+        val updated = remote.novelReader!!.processDocument(doc)
+        updated shouldBe doc.copy(html = "<p>hello!</p>")
+
+        remote.novelReader.processDocument(doc.copy(chapterId = -1L)) shouldBe null
+    }
+
+    @Test
     fun `unknown json keys are ignored`() = runTest {
         val json = """{"texts":["a"],"targetLanguage":"en","contentType":"manga","fromTheFuture":{"x":1}}"""
 
@@ -218,6 +258,7 @@ class RoundTripTest {
         }
         var lastValues: Map<String, SettingValue> = emptyMap()
         var lastImageBytes: ByteArray = ByteArray(0)
+        var transformResult: PageTransformResult? = PageTransformResult(mimeType = "image/webp", payload = byteArrayOf(4, 5, 6))
 
         var overlayResult = OverlayResult(
             boxes = listOf(
@@ -302,6 +343,19 @@ class RoundTripTest {
             translation = object : TranslationProvider {
                 override suspend fun translate(request: TranslationRequest) =
                     TranslationResponse(request.texts.map { "$it!" }, detectedSourceLanguage = "ja")
+            },
+            readerRender = object : ReaderRenderPlugin {
+                override suspend fun renderConfig(contentType: ContentType) =
+                    ReaderRenderConfig(invertColors = true, contrast = 1.2f, cropBorders = true)
+
+                override suspend fun transformPage(page: PageContext, image: PageImage): PageTransformResult? {
+                    image.open().use { it.readBytes() }
+                    return transformResult
+                }
+            },
+            novelReader = object : NovelReaderPlugin {
+                override suspend fun processDocument(document: NovelDocument): NovelDocument? =
+                    if (document.chapterId < 0L) null else document.copy(html = document.html.replace("</p>", "!</p>"))
             },
         )
     }

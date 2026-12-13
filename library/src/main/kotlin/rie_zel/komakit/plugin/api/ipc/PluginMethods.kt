@@ -46,6 +46,11 @@ object PluginMethods {
 
     const val TRANSLATION_TRANSLATE = "translation.translate"
 
+    const val RENDER_CONFIG = "reader_render.renderConfig"
+    const val RENDER_TRANSFORM_PAGE = "reader_render.transformPage"
+
+    const val NOVEL_PROCESS_DOCUMENT = "novel_reader.processDocument"
+
     const val EMPTY_JSON = "{}"
 }
 
@@ -59,6 +64,12 @@ object PluginErrors {
 
 @Serializable
 data class ProcessPageArgs(val page: PageContext)
+
+@Serializable
+data class RenderConfigArgs(val contentType: ContentType)
+
+@Serializable
+data class TransformPageArgs(val page: PageContext)
 
 @Serializable
 data class PrefetchArgs(val pages: List<PageContext>)
