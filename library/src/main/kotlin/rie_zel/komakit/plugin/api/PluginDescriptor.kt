@@ -14,6 +14,8 @@ data class PluginDescriptor(
     val capabilities: Set<Capability> = emptySet(),
     val contentTypes: Set<ContentType> = setOf(ContentType.MANGA, ContentType.WEBTOON),
     val enabledByDefault: Boolean = false,
+    /** When true, the host downloads/prefetches upcoming chapter pages ahead of reading. */
+    val prefetchChapterPages: Boolean = false,
 ) {
     fun supports(contentType: ContentType): Boolean = contentType in contentTypes
 }

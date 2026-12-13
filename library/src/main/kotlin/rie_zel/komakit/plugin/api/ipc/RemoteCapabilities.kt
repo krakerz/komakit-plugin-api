@@ -7,9 +7,11 @@ import rie_zel.komakit.plugin.api.PluginCapabilities
 import rie_zel.komakit.plugin.api.ProvisionalPluginApi
 import rie_zel.komakit.plugin.api.capability.BrowseFeaturePlugin
 import rie_zel.komakit.plugin.api.capability.MetadataHook
+import rie_zel.komakit.plugin.api.capability.NovelReaderPlugin
 import rie_zel.komakit.plugin.api.capability.PluginSettingsProvider
 import rie_zel.komakit.plugin.api.capability.ReaderActionPlugin
 import rie_zel.komakit.plugin.api.capability.ReaderOverlayPlugin
+import rie_zel.komakit.plugin.api.capability.ReaderRenderPlugin
 import rie_zel.komakit.plugin.api.capability.ReadingSessionHook
 import rie_zel.komakit.plugin.api.capability.TrackerPlugin
 import rie_zel.komakit.plugin.api.capability.TranslationProvider
@@ -17,11 +19,14 @@ import rie_zel.komakit.plugin.api.model.AuthSpec
 import rie_zel.komakit.plugin.api.model.ContentType
 import rie_zel.komakit.plugin.api.model.EntryMetadata
 import rie_zel.komakit.plugin.api.model.EntrySummary
+import rie_zel.komakit.plugin.api.model.NovelDocument
 import rie_zel.komakit.plugin.api.model.OverlayBox
 import rie_zel.komakit.plugin.api.model.OverlayResult
 import rie_zel.komakit.plugin.api.model.PageContext
 import rie_zel.komakit.plugin.api.model.PageImage
+import rie_zel.komakit.plugin.api.model.PageTransformResult
 import rie_zel.komakit.plugin.api.model.ReaderAction
+import rie_zel.komakit.plugin.api.model.ReaderRenderConfig
 import rie_zel.komakit.plugin.api.model.ReadingSessionEvent
 import rie_zel.komakit.plugin.api.model.SessionContext
 import rie_zel.komakit.plugin.api.model.SettingValue
@@ -47,6 +52,8 @@ fun remoteCapabilities(transport: PluginTransport, declared: Set<Capability>): P
         metadata = if (Capability.METADATA in declared) RemoteMetadata(transport) else null,
         settings = if (Capability.SETTINGS in declared) RemoteSettings(transport) else null,
         translation = if (Capability.TRANSLATION in declared) RemoteTranslation(transport) else null,
+        readerRender = if (Capability.READER_RENDER in declared) RemoteReaderRender(transport) else null,
+        novelReader = if (Capability.NOVEL_READER in declared) RemoteNovelReader(transport) else null,
     )
 
 private suspend inline fun <reified A> PluginTransport.callUnit(method: String, args: A) {
@@ -147,4 +154,31 @@ private class RemoteSettings(private val transport: PluginTransport) : PluginSet
 private class RemoteTranslation(private val transport: PluginTransport) : TranslationProvider {
     override suspend fun translate(request: TranslationRequest): TranslationResponse =
         transport.callFor<TranslationRequest, TranslationResponse>(PluginMethods.TRANSLATION_TRANSLATE, request)
+}
+
+private class RemoteReaderRender(private val transport: PluginTransport) : ReaderRenderPlugin {
+    override suspend fun renderConfig(contentType: ContentType): ReaderRenderConfig =
+        transport.callFor<RenderConfigArgs, ReaderRenderConfig>(
+            PluginMethods.RENDER_CONFIG,
+            RenderConfigArgs(contentType),
+        )
+
+    override suspend fun transformPage(page: PageContext, image: PageImage): PageTransformResult? {
+        val wire = transport.call(
+            PluginMethods.RENDER_TRANSFORM_PAGE,
+            PluginJson.encodeToString(TransformPageArgs(page)),
+            image,
+        )
+        return PluginJson.decodeFromString<NullableResult<PageTransformResult>>(wire.json)
+            .value
+            ?.copy(payload = wire.payload)
+    }
+}
+
+private class RemoteNovelReader(private val transport: PluginTransport) : NovelReaderPlugin {
+    override suspend fun processDocument(document: NovelDocument): NovelDocument? =
+        transport.callFor<NovelDocument, NullableResult<NovelDocument>>(
+            PluginMethods.NOVEL_PROCESS_DOCUMENT,
+            document,
+        ).value
 }

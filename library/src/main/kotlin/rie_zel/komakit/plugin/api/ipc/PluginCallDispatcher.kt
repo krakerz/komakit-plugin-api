@@ -7,7 +7,9 @@ import rie_zel.komakit.plugin.api.KomaKitPlugin
 import rie_zel.komakit.plugin.api.PluginException
 import rie_zel.komakit.plugin.api.ProvisionalPluginApi
 import rie_zel.komakit.plugin.api.model.EntrySummary
+import rie_zel.komakit.plugin.api.model.NovelDocument
 import rie_zel.komakit.plugin.api.model.PageImage
+import rie_zel.komakit.plugin.api.model.PageTransformResult
 import rie_zel.komakit.plugin.api.model.ReadingSessionEvent
 import rie_zel.komakit.plugin.api.model.TranslationRequest
 
@@ -130,6 +132,23 @@ class PluginCallDispatcher(private val plugin: KomaKitPlugin) {
             PluginMethods.TRANSLATION_TRANSLATE -> {
                 val translation = caps.translation ?: notSupported(method)
                 json(translation.translate(decode<TranslationRequest>(argsJson)))
+            }
+
+            PluginMethods.RENDER_CONFIG -> {
+                val render = caps.readerRender ?: notSupported(method)
+                json(render.renderConfig(decode<RenderConfigArgs>(argsJson).contentType))
+            }
+            PluginMethods.RENDER_TRANSFORM_PAGE -> {
+                val render = caps.readerRender ?: notSupported(method)
+                val args = decode<TransformPageArgs>(argsJson)
+                val image = input ?: throw IllegalArgumentException("$method requires an input image")
+                val result = render.transformPage(args.page, image)
+                WireResult(PluginJson.encodeToString(NullableResult(result)), result?.payload)
+            }
+
+            PluginMethods.NOVEL_PROCESS_DOCUMENT -> {
+                val novel = caps.novelReader ?: notSupported(method)
+                json(NullableResult(novel.processDocument(decode<NovelDocument>(argsJson))))
             }
 
             else -> notSupported(method)

@@ -10,6 +10,8 @@ enum class Capability(val wireName: String) {
     METADATA("metadata"),
     SETTINGS("settings"),
     TRANSLATION("translation"),
+    READER_RENDER("reader_render"),
+    NOVEL_READER("novel_reader"),
     ;
 
     companion object {

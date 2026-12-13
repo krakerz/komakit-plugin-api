@@ -33,6 +33,9 @@ object PluginContract {
     /** Optional string. */
     const val META_DESCRIPTION = "rie_zel.komakit.plugin.DESCRIPTION"
 
+    /** Optional boolean, defaults to `false`; asks the host to prefetch upcoming chapter pages. */
+    const val META_PREFETCH_CHAPTER_PAGES = "rie_zel.komakit.plugin.PREFETCH_CHAPTER_PAGES"
+
     /** Package names (one per build type) allowed to call a plugin service. */
     val HOST_PACKAGES: Set<String> = setOf(
         "rie_zel.komakit",
