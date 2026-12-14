@@ -15,6 +15,7 @@ data class PageContext(
     val imageWidth: Int = 0,
     val imageHeight: Int = 0,
     val sourceLanguage: String? = null,
+    val forceRefresh: Boolean = false,
 ) {
     val pageKey: String get() = "$chapterId:$pageIndex"
 }

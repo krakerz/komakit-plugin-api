@@ -159,6 +159,19 @@ class RoundTripTest {
     }
 
     @Test
+    fun `page context forceRefresh defaults to false and round trips true`() {
+        val decoded = PluginJson.decodeFromString<PageContext>(
+            """{"contentType":"manga","mangaId":1,"chapterId":2,"sourceId":3,"pageIndex":0}""",
+        )
+        decoded.forceRefresh shouldBe false
+
+        val encoded = PluginJson.encodeToString(
+            PageContext(ContentType.MANGA, 1, 2, 3, 0, forceRefresh = true),
+        )
+        PluginJson.decodeFromString<PageContext>(encoded).forceRefresh shouldBe true
+    }
+
+    @Test
     fun `readerRender config and transformPage round trip`() = runTest {
         remote.readerRender!!.renderConfig(ContentType.MANGA) shouldBe ReaderRenderConfig(
             invertColors = true,

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `PluginDescriptor.prefetchChapterPages` and `PluginContract.META_PREFETCH_CHAPTER_PAGES` so plugins can declaratively request chapter download-ahead
+- `PageContext.forceRefresh` so the host can ask overlay plugins to bypass cached results on single-page re-translate
 - Provisional `Capability.READER_RENDER` (`ReaderRenderPlugin`, `ReaderRenderConfig`, `PageTransformResult`) for reader display tweaks and page transformations
 - Provisional `Capability.NOVEL_READER` (`NovelReaderPlugin`, `NovelDocument`) for future novel/EPUB document processing
 
