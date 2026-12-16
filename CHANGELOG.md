@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] — 2026-12-16
+
+### Added
+- New plain Kotlin/JVM module `contract/` (`:plugin-contract`) with the capability interfaces, models and wire format, free of Android imports so a desktop host can use it
+- Provisional `PluginContext` (`PluginStorage`, `PluginImages`, `PluginBitmap`, `PluginLogger`, `PluginImageFormat`) so a plugin needs no Android `Context`
+- `PluginPlatform`, `PluginDescriptor.platforms` and `PluginContract.META_PLATFORMS`; a plugin without them is Android only
+- `KomaKitPluginService.createPlugin(context)` for plugins that run on every platform; `createPlugin()` keeps working
+- `PluginContract.SYSTEM_PROPERTY_PLATFORM`, set by a desktop host so `PluginContext.platform` reports `DESKTOP`
+- Tests for the contract module, the platform declaration and the service
+
+### Changed
+- The Kotlin sources and the round-trip test moved from `library/` to `contract/`; packages, wire format and `API_VERSION` are unchanged
+- `library/` now exposes the contract with `api(project(":plugin-contract"))`; a host must include both modules
+- `PluginDescriptor` decoding drops capability, content type and platform names it does not know instead of failing
+- The template plugin implements `createPlugin(context)` and declares `android,desktop` platforms
+- The pull request check also runs the contract tests
+
 ## [0.3.0] — 2026-12-14
 
 ### Added

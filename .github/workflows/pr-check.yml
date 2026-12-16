@@ -46,7 +46,7 @@ jobs:
         run: ./gradlew spotlessCheck
 
       - name: Run tests
-        run: ./gradlew :library:testDebugUnitTest
+        run: ./gradlew :plugin-contract:test :library:testDebugUnitTest
 
       - name: Build the library
         run: ./gradlew :library:assembleRelease

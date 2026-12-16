@@ -17,8 +17,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import rie_zel.komakit.plugin.api.KomaKitPlugin
+import rie_zel.komakit.plugin.api.PluginContext
 import rie_zel.komakit.plugin.api.PluginContract
 import rie_zel.komakit.plugin.api.PluginException
+import rie_zel.komakit.plugin.api.ProvisionalPluginApi
 import rie_zel.komakit.plugin.api.model.PageImage
 import java.io.IOException
 import java.io.InputStream
@@ -29,7 +31,12 @@ import java.util.concurrent.ConcurrentHashMap
  */
 abstract class KomaKitPluginService : Service() {
 
-    abstract fun createPlugin(): KomaKitPlugin
+    /** Override this one for a plugin that runs on every platform. */
+    @ProvisionalPluginApi
+    open fun createPlugin(context: PluginContext): KomaKitPlugin = createPlugin()
+
+    /** Android-only variant, kept for plugins written before [PluginContext]. */
+    open fun createPlugin(): KomaKitPlugin = error("Override createPlugin(context) or createPlugin()")
 
     /** By default only KomaKit's own package ids may call; override to tighten or relax. */
     open fun isCallerAllowed(uid: Int): Boolean =
@@ -37,7 +44,9 @@ abstract class KomaKitPluginService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val runningCalls = ConcurrentHashMap<String, Job>()
-    private val dispatcher by lazy { PluginCallDispatcher(createPlugin()) }
+
+    @OptIn(ProvisionalPluginApi::class)
+    private val dispatcher by lazy { PluginCallDispatcher(createPlugin(AndroidPluginContext(applicationContext))) }
 
     private val binder = object : IKomaKitPluginService.Stub() {
         override fun apiVersion(): Int = PluginContract.API_VERSION

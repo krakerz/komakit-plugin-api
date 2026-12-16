@@ -1,6 +1,8 @@
 package rie_zel.komakit.plugin.template
 
 import rie_zel.komakit.plugin.api.KomaKitPlugin
+import rie_zel.komakit.plugin.api.PluginContext
+import rie_zel.komakit.plugin.api.ProvisionalPluginApi
 import rie_zel.komakit.plugin.api.ipc.KomaKitPluginService
 
 /**
@@ -8,5 +10,8 @@ import rie_zel.komakit.plugin.api.ipc.KomaKitPluginService
  * (IPC, threading, caller check) is handled by [KomaKitPluginService].
  */
 class TemplatePluginService : KomaKitPluginService() {
-    override fun createPlugin(): KomaKitPlugin = TemplatePlugin()
+
+    // Use the PluginContext (storage, images, logging) instead of Android's Context to stay portable.
+    @OptIn(ProvisionalPluginApi::class)
+    override fun createPlugin(context: PluginContext): KomaKitPlugin = TemplatePlugin()
 }

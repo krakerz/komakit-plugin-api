@@ -20,7 +20,7 @@
             <meta-data
                 android:name="rie_zel.komakit.plugin.API_VERSION"
                 android:value="1" />
-            <!-- Comma list of Capability wire names; must match what createPlugin() returns. -->
+            <!-- Comma list of Capability wire names; must match what the plugin returns. -->
             <meta-data
                 android:name="rie_zel.komakit.plugin.CAPABILITIES"
                 android:value="reader_overlay,settings" />
@@ -28,6 +28,10 @@
             <meta-data
                 android:name="rie_zel.komakit.plugin.CONTENT_TYPES"
                 android:value="manga,webtoon" />
+            <!-- Optional: android, desktop (default: android; no entry means not declared for desktop). -->
+            <meta-data
+                android:name="rie_zel.komakit.plugin.PLATFORMS"
+                android:value="android,desktop" />
             <!-- Optional one-line description shown by the host. -->
             <meta-data
                 android:name="rie_zel.komakit.plugin.DESCRIPTION"

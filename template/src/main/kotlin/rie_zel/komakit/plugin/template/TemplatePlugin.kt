@@ -3,6 +3,7 @@ package rie_zel.komakit.plugin.template
 import rie_zel.komakit.plugin.api.KomaKitPlugin
 import rie_zel.komakit.plugin.api.PluginCapabilities
 import rie_zel.komakit.plugin.api.PluginDescriptor
+import rie_zel.komakit.plugin.api.PluginPlatform
 import rie_zel.komakit.plugin.api.ProvisionalPluginApi
 import rie_zel.komakit.plugin.api.capability.PluginSettingsProvider
 import rie_zel.komakit.plugin.api.capability.ReaderOverlayPlugin
@@ -28,6 +29,8 @@ class TemplatePlugin : KomaKitPlugin {
         name = "KomaKit plugin template",
         version = "0.1.0",
         description = "Draws one fixed box on every page.",
+        // Keep in step with the PLATFORMS meta-data in the manifest. No Android imports in this file.
+        platforms = setOf(PluginPlatform.ANDROID, PluginPlatform.DESKTOP),
     )
 
     private val overlay = FixedBoxOverlay()
