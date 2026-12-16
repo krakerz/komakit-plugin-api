@@ -34,6 +34,11 @@ android {
     buildFeatures {
         aidl = true
     }
+
+    testOptions {
+        // Service and Binder are stubs in JVM unit tests; their methods return defaults instead of throwing.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 kotlin {
@@ -47,6 +52,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    api(project(":plugin-contract"))
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.serialization.json)
 
