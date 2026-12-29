@@ -60,12 +60,24 @@ data class OverlayResult(
     val boxes: List<OverlayBox> = emptyList(),
     /** All mask/patch bytes; [BlobRef]s index into it. Sent out-of-band, never as JSON. */
     @Transient val payload: ByteArray? = null,
+    /**
+     * True when at least one region on the page failed translation/processing so the host knows
+     * the page was only partially translated and should be included in "Retry failed pages".
+     */
+    val partial: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is OverlayResult) return false
-        return boxes == other.boxes && payload.contentEquals(other.payload)
+        return boxes == other.boxes &&
+            partial == other.partial &&
+            payload.contentEquals(other.payload)
     }
 
-    override fun hashCode(): Int = 31 * boxes.hashCode() + (payload?.contentHashCode() ?: 0)
+    override fun hashCode(): Int {
+        var result = boxes.hashCode()
+        result = 31 * result + (payload?.contentHashCode() ?: 0)
+        result = 31 * result + partial.hashCode()
+        return result
+    }
 }
