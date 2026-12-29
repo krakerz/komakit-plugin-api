@@ -172,6 +172,22 @@ class RoundTripTest {
     }
 
     @Test
+    fun `overlay result partial defaults to false and round trips true over IPC`() = runTest {
+        PluginJson.decodeFromString<OverlayResult>("""{"boxes":[]}""").partial shouldBe false
+
+        plugin.overlayResult = plugin.overlayResult.copy(partial = true)
+        val image = object : PageImage {
+            override val mimeType = "image/png"
+            override fun open(): InputStream = ByteArrayInputStream(byteArrayOf(1))
+        }
+
+        val result = remote.readerOverlay!!.processPage(page, image)
+        result.partial shouldBe true
+        result shouldBe plugin.overlayResult
+        (result == result.copy(partial = false)) shouldBe false
+    }
+
+    @Test
     fun `readerRender config and transformPage round trip`() = runTest {
         remote.readerRender!!.renderConfig(ContentType.MANGA) shouldBe ReaderRenderConfig(
             invertColors = true,
